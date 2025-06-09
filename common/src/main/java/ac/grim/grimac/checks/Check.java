@@ -9,6 +9,9 @@ import ac.grim.grimac.api.storage.verbose.VerboseBuf;
 import ac.grim.grimac.api.storage.verbose.VerboseRenderContext;
 import ac.grim.grimac.internal.storage.verbose.VerboseRegistry;
 import ac.grim.grimac.player.GrimPlayer;
+import com.molean.isletopia.paper.island.Island;
+import com.molean.isletopia.paper.island.IslandManager;
+import com.molean.isletopia.paper.island.flag.external.AntiCheat;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
@@ -91,9 +94,17 @@ public class Check extends GrimProcessor implements AbstractCheck {
 
     public final void updatePermissions() {
         final String id = getConfigName().toLowerCase();
-        exemptPermission = player.hasPermission("grim.exempt." + id);
-        noSetbackPermission = player.hasPermission("grim.nosetback." + id);
-        noModifyPacketPermission = player.hasPermission("grim.nomodifypacket." + id);
+        final Island currentIsland;
+        try {
+            currentIsland = IslandManager.INSTANCE.getCurrentIsland(player.getUniqueId());
+        } catch (Throwable t) {
+            // 入服早期 Bukkit 侧玩家尚未注册，等 PlayerIslandChangedEvent 入岛后重算
+            return;
+        }
+        final boolean check = currentIsland != null && currentIsland.flagEnabled(AntiCheat.class);
+        exemptPermission = !check || player.hasPermission("grim.exempt." + id);
+        noSetbackPermission = !check || player.hasPermission("grim.nosetback." + id);
+        noModifyPacketPermission = !check || player.hasPermission("grim.nomodifypacket." + id);
     }
 
     public final boolean flag() {

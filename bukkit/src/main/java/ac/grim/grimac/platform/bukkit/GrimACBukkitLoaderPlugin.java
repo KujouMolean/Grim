@@ -36,13 +36,18 @@ import ac.grim.grimac.platform.bukkit.scheduler.bukkit.BukkitPlatformScheduler;
 import ac.grim.grimac.platform.bukkit.scheduler.folia.FoliaPlatformScheduler;
 import ac.grim.grimac.platform.bukkit.sender.BukkitSenderFactory;
 import ac.grim.grimac.platform.bukkit.utils.placeholder.PlaceholderAPIExpansion;
+import ac.grim.grimac.player.GrimPlayer;
 import ac.grim.grimac.utils.anticheat.LogUtil;
 import ac.grim.grimac.utils.lazy.LazyHolder;
 import com.github.retrooper.packetevents.PacketEventsAPI;
+import com.molean.isletopia.paper.island.poster.PlayerIslandChangedEvent;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.incendo.cloud.CommandManager;
@@ -98,6 +103,25 @@ public final class GrimACBukkitLoaderPlugin extends JavaPlugin implements Platfo
     @Override
     public void onEnable() {
         GrimAPI.INSTANCE.start();
+        Bukkit.getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void on(PlayerIslandChangedEvent event) {
+                event.getPlayer().getScheduler().runDelayed(GrimACBukkitLoaderPlugin.this, scheduledTask -> {
+                    if (event.getTo() == null || !event.getPlayer().isOnline()) {
+                        return;
+                    }
+                    Player player = event.getPlayer();
+                    GrimPlayer grimPlayer = null;
+                    try {
+                        grimPlayer = GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(player.getUniqueId());
+                    } catch (Exception ignored) {
+                    }
+                    if (grimPlayer != null) {
+                        grimPlayer.updatePermissions();
+                    }
+                }, null, 1L);
+            }
+        }, this);
     }
 
     @Override

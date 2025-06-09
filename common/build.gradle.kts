@@ -48,6 +48,7 @@ repositories {
     }
 
     mavenCentral()
+    mavenLocal()
 }
 
 
@@ -85,6 +86,8 @@ dependencies {
     compileOnly(libs.viabackwards)
     compileOnly(libs.netty)
     compileOnly(libs.luckperms)
+    compileOnly("com.molean:Plugin:d343f270-20260224-123330")
+    compileOnly(libs.paper.api)
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
