@@ -32,6 +32,7 @@ repositories {
     }
 
     mavenCentral()
+    mavenLocal()
 }
 
 val configuredLiteSharedProviderJar = providers.gradleProperty("grim.liteSharedProviderJar")
@@ -115,6 +116,7 @@ dependencies {
 
     implementation(project(":common"))
     shadow(project(":common"))
+    compileOnly("com.molean:Plugin:d343f270-20260224-123330")
 }
 
 bukkit {
@@ -130,6 +132,7 @@ bukkit {
     }
 
     softDepend = listOf(
+        "IsletopiaPaper",
         "ProtocolLib",
         "ProtocolSupport",
         "Essentials",
